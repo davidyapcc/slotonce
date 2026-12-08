@@ -14,7 +14,8 @@
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "check": "npm run lint && npm run typecheck && npm test",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "test:integration": "vitest run -c vitest.integration.config.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -42,6 +42,9 @@ jobs:
       - name: Run database tests (RLS, constraints, functions)
         run: npx supabase test db
 
+      - name: Concurrency test (50 parallel bookings, exactly 1 wins)
+        run: cp .env.example .env.local && set -a && . ./.env.local && set +a && npm run test:integration
+
       - name: Check generated types match the schema
         run: npm run db:types && git diff --exit-code src/lib/supabase/database.types.ts
 
@@ -49,7 +52,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: End-to-end tests
-        run: cp .env.example .env.local && npx playwright test
+        run: npx playwright test
 
       - uses: actions/upload-artifact@v5
         if: failure()
