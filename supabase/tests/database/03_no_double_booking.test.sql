@@ -67,11 +67,11 @@ select throws_ok(
 
 select throws_ok(
   format($$ select book_slot('kedai-d', %L, %L, %L, 'Gani', 'gani@example.test') $$, :'cut', :'ali', :'five_forty_five'),
-  '22023', null, 'a booking that runs past closing fails');
+  'SL422', null, 'a booking that runs past closing fails');
 
 select throws_ok(
   format($$ select book_slot('kedai-d', %L, %L, %L, 'Hana', 'hana@example.test') $$, :'cut', :'ali', :'yesterday'),
-  '22023', null, 'a booking in the past fails');
+  'SL410', null, 'a booking in the past fails');
 
 select throws_ok(
   format($$ select book_slot('kedai-d', %L, %L, %L, 'Irfan', 'irfan@example.test') $$, :'cut', :'chong', :'eleven'),

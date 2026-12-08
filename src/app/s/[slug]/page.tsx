@@ -138,7 +138,7 @@ async function ShopBooking({
                     selected ? "border-foreground bg-neutral-100 font-medium" : "hover:border-neutral-400"
                   }`}
                 >
-                  {formatDate(date, shop.timezone)}
+                  {formatDate(date)}
                 </Link>
               );
             })}
@@ -194,13 +194,14 @@ async function ShopBooking({
             4. Your details
           </h2>
           <BookingForm
+            key={`${selectedStaff.id}-${selectedAt}`}
             shopSlug={shop.slug}
             serviceId={selectedService.id}
             serviceName={selectedService.name}
             staffId={selectedStaff.id}
             staffName={selectedStaff.display_name}
             startsAt={selectedAt}
-            formattedDate={formatDate(selectedDate, shop.timezone)}
+            formattedDate={formatDate(selectedDate)}
             formattedTime={formatTime(selectedAt, shop.timezone)}
             formattedPrice={formatPrice(selectedService.price_cents)}
           />

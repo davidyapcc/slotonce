@@ -43,13 +43,13 @@ export function formatTime(iso: string | Date, timeZone: string): string {
 }
 
 /**
- * Formats a YYYY-MM-DD date string for display in `timeZone` (e.g. "Wed, Dec 9").
+ * Formats a YYYY-MM-DD date string for display (e.g. "Wed, Dec 9").
  */
-export function formatDate(ymd: string, timeZone: string): string {
-  // Noon UTC stays on the same calendar date across standard time zones.
-  const date = new Date(`${ymd}T12:00:00Z`);
+export function formatDate(ymd: string): string {
+  // Format in UTC so a bare calendar date never shifts in zones >12 hours from UTC.
+  const date = new Date(`${ymd}T00:00:00Z`);
   return new Intl.DateTimeFormat("en-US", {
-    timeZone,
+    timeZone: "UTC",
     weekday: "short",
     month: "short",
     day: "numeric",

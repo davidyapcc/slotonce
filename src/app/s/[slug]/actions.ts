@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { bookSlotSchema, toFieldErrors, type FormState } from "@/lib/validation";
 
@@ -25,12 +26,11 @@ export async function bookSlot(_prev: BookingFormState, formData: FormData): Pro
     if (error.code === "SL409") {
       return { error: "That slot was just taken. Pick another time." };
     }
-    if (error.code === "22023") {
-      return {
-        error: error.message.includes("passed")
-          ? "That time has already passed. Pick a later time."
-          : "That time is outside opening hours. Pick another time.",
-      };
+    if (error.code === "SL410") {
+      return { error: "That time has already passed. Pick a later time." };
+    }
+    if (error.code === "SL422") {
+      return { error: "That time is outside opening hours. Pick another time." };
     }
     if (error.code === "P0002") {
       return { error: "This shop or service is no longer available." };
@@ -38,5 +38,6 @@ export async function bookSlot(_prev: BookingFormState, formData: FormData): Pro
     return { error: "Couldn't complete your booking. Try again." };
   }
 
+  refresh();
   return { bookingId: data };
 }

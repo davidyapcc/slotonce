@@ -20,7 +20,7 @@ export const bookSlotSchema = z.object({
   shopSlug: z.string().trim().min(1),
   serviceId: z.uuid("Pick a valid service."),
   staffId: z.uuid("Pick a valid barber."),
-  startsAt: z.string().min(1, "Pick a time."),
+  startsAt: z.iso.datetime({ offset: true, error: "Pick a valid time." }),
   customerName: z.string().trim().min(1, "Enter your name.").max(80, "Keep your name under 80 characters."),
   customerEmail: z.email("Enter a valid email address."),
 });

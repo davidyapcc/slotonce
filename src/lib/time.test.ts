@@ -36,8 +36,8 @@ describe("formatTime", () => {
 });
 
 describe("formatDate", () => {
-  it("formats a YYYY-MM-DD date in the shop time zone", () => {
-    expect(formatDate("2026-12-09", "Asia/Kuala_Lumpur")).toBe("Wed, Dec 9");
+  it("formats a YYYY-MM-DD date without shifting calendar day", () => {
+    expect(formatDate("2026-12-09")).toBe("Wed, Dec 9");
   });
 });
 

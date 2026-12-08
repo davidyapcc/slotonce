@@ -40,7 +40,7 @@ create policy "members update their shop's bookings" on public.bookings
   using ((select public.is_shop_member(shop_id)))
   with check ((select public.is_shop_member(shop_id)));
 
--- Nobody inserts directly: customers book through book_slot() (step 4).
+-- Nobody inserts directly: customers book through book_slot().
 revoke insert, update, delete, truncate on public.bookings from anon;
 revoke insert, delete, truncate on public.bookings from authenticated;
 
@@ -105,7 +105,7 @@ begin
   if not found then raise exception 'service not found' using errcode = 'P0002'; end if;
 
   if p_starts_at <= now() then
-    raise exception 'that time has passed' using errcode = '22023';
+    raise exception 'that time has passed' using errcode = 'SL410';
   end if;
 
   v_ends_at := p_starts_at + make_interval(mins => v_service.duration_minutes);
@@ -120,7 +120,7 @@ begin
       and (v_ends_at at time zone v_shop.timezone)::time <= oh.closes_at
       and (v_ends_at at time zone v_shop.timezone)::date = v_local::date
   ) then
-    raise exception 'outside opening hours' using errcode = '22023';
+    raise exception 'outside opening hours' using errcode = 'SL422';
   end if;
 
   -- Try the requested barber, or each active one in turn. The exclusion
