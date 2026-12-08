@@ -29,7 +29,7 @@ this logic lives in Next.js Server Actions or in Postgres.
 Option 2. `book_slot()` (and `available_slots()`) live in Postgres; the Server
 Action in [`src/app/s/[slug]/actions.ts`](../../src/app/s/[slug]/actions.ts)
 only runs Zod for form-field feedback, calls `supabase.rpc("book_slot", ...)`,
-and maps SQL error codes (`SL409`, `22023`, `P0002`) to user messages.
+and maps SQL error codes (`SL409`, `SL410`, `SL422`, `P0002`) to user messages.
 
 ## Consequences
 

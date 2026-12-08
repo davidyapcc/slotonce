@@ -52,8 +52,8 @@ test("booking a slot then picking another time shows the form, not a stale confi
   await openDays.last().click();
 
   const timeRegion = page.getByRole("region", { name: "3. Choose a time" });
-  const aliGroup = timeRegion.getByRole("group", { name: "Ali" });
-  const firstSlot = aliGroup.getByRole("link").first();
+  const balaGroup = timeRegion.getByRole("group", { name: "Bala" });
+  const firstSlot = balaGroup.getByRole("link").first();
   const firstTime = (await firstSlot.textContent())?.trim() ?? "";
   await firstSlot.click();
 
@@ -62,10 +62,10 @@ test("booking a slot then picking another time shows the form, not a stale confi
   await detailsRegion.getByLabel("Email").fill("budi@example.test");
   await detailsRegion.getByRole("button", { name: "Confirm booking" }).click();
 
-  await expect(detailsRegion.getByRole("status")).toContainText("Booked: Haircut with Ali");
-  await expect(aliGroup.getByRole("link", { name: firstTime, exact: true })).toHaveCount(0);
+  await expect(detailsRegion.getByRole("status")).toContainText("Booked: Haircut with Bala");
+  await expect(balaGroup.getByRole("link", { name: firstTime, exact: true })).toHaveCount(0);
 
-  await aliGroup.getByRole("link").first().click();
+  await balaGroup.getByRole("link").first().click();
 
   await expect(detailsRegion.getByRole("button", { name: "Confirm booking" })).toBeVisible();
   await expect(detailsRegion.getByRole("status")).toHaveCount(0);
