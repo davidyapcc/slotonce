@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Slotonce
 
-## Getting Started
+Bookings for barbers and small service shops, built on **Next.js** and
+**Supabase**. The name is the promise: every slot is booked once.
 
-First, run the development server:
+The interesting part is not the UI. Each rule that matters (no double
+bookings, shops can't see each other's data, a payment confirms a booking
+exactly once) is **enforced by Postgres** and **proven by a test in CI**.
+
+> Status: day 1 of a 5-day build. Accounts, shops and tenant isolation work.
+> Booking, payments and the live queue board are next. See [Roadmap](#roadmap).
+
+## Guarantees
+
+| Guarantee | Enforced by | Proven by | Status |
+|---|---|---|---|
+| Shops can't see or change each other's private data | Row Level Security on every table, keyed on shop membership ([ADR 0002](docs/decisions/0002-shared-schema-with-rls.md)) | [`01_tenant_isolation.test.sql`](supabase/tests/database/01_tenant_isolation.test.sql) acts as 3 users and checks every read and write | ✅ |
+| Every table has RLS switched on | Migrations | [`00_helpers.test.sql`](supabase/tests/database/00_helpers.test.sql) fails if any `public` table has RLS off | ✅ |
+| A shop never exists without an owner | `create_shop()` inserts shop + owner membership in one transaction; direct inserts are revoked | pgTAP | ✅ |
+| Prices, durations, slugs, time zones and opening hours are valid | CHECK and exclusion constraints | [`02_catalogue_rules.test.sql`](supabase/tests/database/02_catalogue_rules.test.sql) | ✅ |
+| No double booking, even under concurrent requests | Exclusion constraint on (staff, time range) | 50 parallel booking attempts, exactly 1 wins | day 2 |
+| A payment confirms a booking once | Stripe signature check, stored event IDs, state machine | Replayed webhook changes nothing | day 3 |
+| Unpaid holds release their slot | pg_cron expiry | Test with a fake clock | day 3 |
+| Reminders are sent once | Unique (booking, reminder) row before sending | Running the job twice sends one email | day 4 |
+
+## Stack
+
+- **Next.js 16** (App Router, Server Actions, Cache Components, `proxy.ts`), TypeScript, Tailwind CSS
+- **Supabase**: Postgres 17, Row Level Security, Auth, Realtime, pg_cron
+- **Tests**: pgTAP for the database, Vitest for TypeScript, Playwright end to end
+- **CI**: GitHub Actions starts Supabase in Docker and runs everything on every push
+
+The app holds no service-role key. Every query runs as the signed-in user, so
+Postgres policies are the authorisation layer, not application code.
+
+## Run it locally
+
+You need Node 22 and Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start          # local Postgres, Auth and API in Docker
+cp .env.example .env.local  # local Supabase URL and publishable key
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Local Supabase Studio is at http://127.0.0.1:54323.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tests
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run db:test   # pgTAP: RLS, constraints, SQL functions
+npm test          # Vitest unit tests
+npm run e2e       # Playwright against a production build + local Supabase
+npm run check     # lint + typecheck + unit tests
+```
 
-## Learn More
+After changing a migration, run `npm run db:reset` then `npm run db:types`.
+CI fails if the generated types are out of date.
 
-To learn more about Next.js, take a look at the following resources:
+## Project layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+supabase/migrations/       schema, constraints, RLS policies, SQL functions
+supabase/tests/database/   pgTAP tests, one file per guarantee
+src/app/                   Next.js routes (login, dashboard)
+src/lib/supabase/          request-scoped Supabase client + generated types
+src/proxy.ts               refreshes the auth session once per navigation
+e2e/                       Playwright tests
+docs/decisions/            architecture decision records
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Roadmap
 
-## Deploy on Vercel
+1. ✅ Accounts, shops, memberships, catalogue, tenant isolation, CI
+2. Availability, bookings with the no-double-booking constraint, public booking page, concurrency test
+3. Stripe test-mode deposits, webhook idempotency, booking state machine, hold expiry
+4. Staff calendar, walk-in queue board on Realtime, reminder emails
+5. More end-to-end coverage, seeded demo shop, architecture diagram
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Decisions
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [docs/decisions](docs/decisions/README.md).
