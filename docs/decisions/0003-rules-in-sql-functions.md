@@ -9,7 +9,7 @@ Booking a slot involves several coupled rules: the shop and active service
 must exist, the start time must be in the future and fit within a single local
 opening-hours window, "any barber" (`p_staff_id is null`) must try active staff
 in order until one succeeds, and deposit services must start as `pending` with a
-10-minute hold while free services start `confirmed`. We had to decide whether
+timed hold (35 minutes since [ADR 0004](0004-hold-then-pay.md)) while free services start `confirmed`. We had to decide whether
 this logic lives in Next.js Server Actions or in Postgres.
 
 ## Options

@@ -38,3 +38,7 @@ select '22222222-2222-2222-2222-222222222222', d, t.opens, t.closes
 from generate_series(0, 6) d
 cross join (values (time '10:00', time '13:00'), (time '14:00', time '20:00')) t(opens, closes)
 where d <> 1;
+
+-- The token the Stripe webhook route presents to record_payment(). Local only:
+-- in production, create it with a long random value (see README).
+select vault.create_secret('local-dev-payments-token', 'payments_webhook_token');

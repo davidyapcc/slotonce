@@ -14,6 +14,8 @@ type BookingFormProps = {
   formattedDate: string;
   formattedTime: string;
   formattedPrice: string;
+  /** Set when the service needs a deposit paid online. */
+  formattedDeposit?: string;
 };
 
 export function BookingForm({
@@ -26,6 +28,7 @@ export function BookingForm({
   formattedDate,
   formattedTime,
   formattedPrice,
+  formattedDeposit,
 }: BookingFormProps) {
   const [state, action, pending] = useActionState<BookingFormState, FormData>(bookSlot, {});
 
@@ -49,6 +52,11 @@ export function BookingForm({
       <p className="text-sm text-neutral-600">
         {serviceName} ({formattedPrice}) with {staffName} on {formattedDate} at {formattedTime}
       </p>
+      {formattedDeposit && (
+        <p className="text-sm text-neutral-600">
+          A {formattedDeposit} deposit holds this slot. You&apos;ll pay it on the next page.
+        </p>
+      )}
 
       <input type="hidden" name="shopSlug" value={shopSlug} />
       <input type="hidden" name="serviceId" value={serviceId} />
@@ -78,7 +86,7 @@ export function BookingForm({
         disabled={pending}
         className="self-start rounded bg-foreground px-4 py-2 text-background disabled:opacity-60"
       >
-        {pending ? "Booking…" : "Confirm booking"}
+        {pending ? "Booking…" : formattedDeposit ? `Pay ${formattedDeposit} deposit` : "Confirm booking"}
       </button>
     </form>
   );

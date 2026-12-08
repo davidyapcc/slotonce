@@ -75,3 +75,23 @@ test("unknown shop shows not-found message", async ({ page }) => {
   await page.goto("/s/no-such-shop");
   await expect(page.getByText("This page could not be found.")).toBeVisible();
 });
+
+test("a service with a deposit asks the customer to pay before the booking is confirmed", async ({ page }) => {
+  await page.goto("/s/kedai-gunting-demo");
+  await page
+    .getByRole("region", { name: "1. Choose a service" })
+    .getByRole("link", { name: /Haircut \+ beard/ })
+    .click();
+
+  const dateRegion = page.getByRole("region", { name: "2. Choose a date" });
+  await dateRegion.getByRole("link").filter({ hasNotText: /^Mon\b/ }).last().click();
+
+  const timeRegion = page.getByRole("region", { name: "3. Choose a time" });
+  await timeRegion.getByRole("group", { name: "Bala" }).getByRole("link").last().click();
+
+  const detailsRegion = page.getByRole("region", { name: "4. Your details" });
+  await expect(detailsRegion).toContainText("deposit holds this slot");
+  // Submitting needs Stripe test keys, so the paid flow is covered by the
+  // webhook integration test and the manual checklist in the day 3 guide.
+  await expect(detailsRegion.getByRole("button", { name: "Pay RM 10 deposit", exact: true })).toBeVisible();
+});

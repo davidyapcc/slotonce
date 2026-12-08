@@ -19,8 +19,9 @@ exactly once) is **enforced by Postgres** and **proven by a test in CI**.
 | A shop never exists without an owner | `create_shop()` inserts shop + owner membership in one transaction; direct inserts are revoked | pgTAP | ✅ |
 | Prices, durations, slugs, time zones and opening hours are valid | CHECK and exclusion constraints | [`02_catalogue_rules.test.sql`](supabase/tests/database/02_catalogue_rules.test.sql) | ✅ |
 | No double booking, even under concurrent requests | Exclusion constraint on (staff, time range) ([ADR 0001](docs/decisions/0001-exclusion-constraint.md)) | [`03_no_double_booking.test.sql`](supabase/tests/database/03_no_double_booking.test.sql) + [`concurrent-booking.test.ts`](tests/integration/concurrent-booking.test.ts) fires 50 parallel booking attempts, 1 wins (got 50 without the constraint) | ✅ |
-| A payment confirms a booking once | Stripe signature check, stored event IDs, state machine | Replayed webhook changes nothing | day 3 |
-| Unpaid holds release their slot | pg_cron expiry | Test with a fake clock | day 3 |
+| A payment confirms a booking once | Stripe signature check, `stripe_events` primary key, `record_payment()` in one transaction ([ADR 0005](docs/decisions/0005-webhook-idempotency.md)) | [`04_payments.test.sql`](supabase/tests/database/04_payments.test.sql) + [`stripe-webhook.test.ts`](tests/integration/stripe-webhook.test.ts): a replay returns `duplicate`, 5 simultaneous deliveries confirm once | ✅ |
+| Bookings only move through allowed states | `enforce_booking_transition()` trigger | `04_payments.test.sql` (`SL412`) | ✅ |
+| Unpaid holds release their slot | pg_cron runs `expire_holds()` every minute; `available_slots()` and `book_slot()` ignore stale holds ([ADR 0004](docs/decisions/0004-hold-then-pay.md)) | `04_payments.test.sql` backdates a hold, then rebooks the slot | ✅ |
 | Reminders are sent once | Unique (booking, reminder) row before sending | Running the job twice sends one email | day 4 |
 
 ## Stack

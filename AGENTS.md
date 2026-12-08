@@ -19,7 +19,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Architecture invariants
 
 - **Postgres enforces every guarantee**: Implement tenant isolation, data validity, concurrency locks, idempotency, and state transitions in Postgres (RLS, constraints, SQL functions) and **prove** each one with a pgTAP test. Validate in Server Actions with Zod (`src/lib/validation.ts`) for form feedback only.
-- **User-scoped queries only**: Query Postgres through `createClient()` (`src/lib/supabase/server.ts`) using the publishable key as the signed-in user. Keep the app free of a service-role key so RLS remains the sole authorization boundary.
+- **User-scoped queries only**: Query Postgres through `createClient()` (`src/lib/supabase/server.ts`) using the publishable key as the signed-in user. Keep the app free of a service-role key so RLS remains the sole authorization boundary. The one exception is `PAYMENTS_WEBHOOK_TOKEN`, a capability token that only `record_payment()` accepts (ADR 0005).
 - **RLS on every `public` table**: Enable RLS and revoke `anon` write privileges on every new table in `public` (`00_helpers.test.sql` fails CI if any `public` table has RLS off).
 - **Cache Components & auth**: Because `next.config.ts` enables `cacheComponents`, wrap any Server Component subtree calling `createClient()` in `<Suspense>`. Verify the caller with `supabase.auth.getClaims()` in Server Components and Server Actions; `src/proxy.ts` is optimistic session refresh and redirect only.
 
