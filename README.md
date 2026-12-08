@@ -7,8 +7,8 @@ The interesting part is not the UI. Each rule that matters (no double
 bookings, shops can't see each other's data, a payment confirms a booking
 exactly once) is **enforced by Postgres** and **proven by a test in CI**.
 
-> Status: day 1 of a 5-day build. Accounts, shops and tenant isolation work.
-> Booking, payments and the live queue board are next. See [Roadmap](#roadmap).
+> Status: day 2 of a 5-day build. Accounts, shops, tenant isolation, availability and booking work.
+> Payments and the live queue board are next. See [Roadmap](#roadmap).
 
 ## Guarantees
 
@@ -18,7 +18,7 @@ exactly once) is **enforced by Postgres** and **proven by a test in CI**.
 | Every table has RLS switched on | Migrations | [`00_helpers.test.sql`](supabase/tests/database/00_helpers.test.sql) fails if any `public` table has RLS off | ✅ |
 | A shop never exists without an owner | `create_shop()` inserts shop + owner membership in one transaction; direct inserts are revoked | pgTAP | ✅ |
 | Prices, durations, slugs, time zones and opening hours are valid | CHECK and exclusion constraints | [`02_catalogue_rules.test.sql`](supabase/tests/database/02_catalogue_rules.test.sql) | ✅ |
-| No double booking, even under concurrent requests | Exclusion constraint on (staff, time range) | 50 parallel booking attempts, exactly 1 wins | day 2 |
+| No double booking, even under concurrent requests | Exclusion constraint on (staff, time range) ([ADR 0001](docs/decisions/0001-exclusion-constraint.md)) | [`03_no_double_booking.test.sql`](supabase/tests/database/03_no_double_booking.test.sql) + [`concurrent-booking.test.ts`](tests/integration/concurrent-booking.test.ts) fires 50 parallel booking attempts, 1 wins (got 50 without the constraint) | ✅ |
 | A payment confirms a booking once | Stripe signature check, stored event IDs, state machine | Replayed webhook changes nothing | day 3 |
 | Unpaid holds release their slot | pg_cron expiry | Test with a fake clock | day 3 |
 | Reminders are sent once | Unique (booking, reminder) row before sending | Running the job twice sends one email | day 4 |
@@ -73,7 +73,7 @@ docs/decisions/            architecture decision records
 ## Roadmap
 
 1. ✅ Accounts, shops, memberships, catalogue, tenant isolation, CI
-2. Availability, bookings with the no-double-booking constraint, public booking page, concurrency test
+2. ✅ Availability, bookings with the no-double-booking constraint, public booking page, concurrency test
 3. Stripe test-mode deposits, webhook idempotency, booking state machine, hold expiry
 4. Staff calendar, walk-in queue board on Realtime, reminder emails
 5. More end-to-end coverage, seeded demo shop, architecture diagram

@@ -23,7 +23,39 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "memberships": {
+            "bookings": {
+                  Row: {
+                    "created_at": string,"customer_email": string,"customer_name": string,"during": unknown,"ends_at": string,"hold_expires_at": string | null,"id": string,"service_id": string,"shop_id": string,"staff_id": string,"starts_at": string,"status": Database["public"]['Enums']["booking_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"customer_email": string,"customer_name": string,"during"?: never,"ends_at": string,"hold_expires_at"?: string | null,"id"?: string,"service_id": string,"shop_id": string,"staff_id": string,"starts_at": string,"status"?: Database["public"]['Enums']["booking_status"]
+                  }
+                  Update: {
+                    "created_at"?: string,"customer_email"?: string,"customer_name"?: string,"during"?: never,"ends_at"?: string,"hold_expires_at"?: string | null,"id"?: string,"service_id"?: string,"shop_id"?: string,"staff_id"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["booking_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bookings_service_fk"
+      columns: ["shop_id","service_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["shop_id","id"]
+    },{
+      foreignKeyName: "bookings_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_staff_fk"
+      columns: ["shop_id","staff_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["shop_id","id"]
+    }
+                  ]
+                },"memberships": {
                   Row: {
                     "created_at": string,"role": Database["public"]['Enums']["membership_role"],"shop_id": string,"user_id": string
                   }
@@ -123,7 +155,15 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_shop":
+            "available_slots":
+{ Args: { "p_date": string,"p_service_id": string,"p_shop_slug": string }; Returns: {
+              "staff_id": string,"starts_at": string
+            }[]
+                           },
+"book_slot":
+{ Args: { "p_customer_email": string,"p_customer_name": string,"p_service_id": string,"p_shop_slug": string,"p_staff_id": string,"p_starts_at": string }; Returns: string
+                           },
+"create_shop":
 { Args: { "p_name": string,"p_slug": string,"p_timezone"?: string }; Returns: string
                            },
 "is_shop_member":
@@ -134,7 +174,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "membership_role": "owner"|"staff"
+            "booking_status": "pending"|"confirmed"|"completed"|"cancelled"|"expired"|"no_show","membership_role": "owner"|"staff"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -254,7 +294,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "membership_role": ["owner", "staff"]
+            "booking_status": ["pending", "confirmed", "completed", "cancelled", "expired", "no_show"],"membership_role": ["owner", "staff"]
           }
         }
 } as const

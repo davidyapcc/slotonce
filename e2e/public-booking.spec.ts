@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+
+test("book and disappear: booking a haircut removes that time for Ali on reload", async ({ page }) => {
+  await page.goto("/s/kedai-gunting-demo");
+  await expect(page.getByRole("heading", { name: "Kedai Gunting Demo" })).toBeVisible();
+
+  await page
+    .getByRole("region", { name: "1. Choose a service" })
+    .getByRole("link", { name: /Haircut \(30 min\)/ })
+    .click();
+
+  const dateRegion = page.getByRole("region", { name: "2. Choose a date" });
+  await expect(dateRegion).toBeVisible();
+
+  // Pick the last day that isn't a Monday (the demo shop is closed Mondays).
+  const openDays = dateRegion.getByRole("link").filter({ hasNotText: /^Mon\b/ });
+  await openDays.last().click();
+
+  const timeRegion = page.getByRole("region", { name: "3. Choose a time" });
+  await expect(timeRegion).toBeVisible();
+
+  const aliGroup = timeRegion.getByRole("group", { name: "Ali" });
+  const firstSlot = aliGroup.getByRole("link").first();
+  const slotTime = (await firstSlot.textContent())?.trim() ?? "";
+  expect(slotTime).not.toBe("");
+  await firstSlot.click();
+
+  const detailsRegion = page.getByRole("region", { name: "4. Your details" });
+  await expect(detailsRegion).toBeVisible();
+
+  await detailsRegion.getByLabel("Name").fill("Aiman");
+  await detailsRegion.getByLabel("Email").fill("aiman@example.test");
+  await detailsRegion.getByRole("button", { name: "Confirm booking" }).click();
+
+  await expect(detailsRegion.getByRole("status")).toContainText(`Booked: Haircut with Ali`);
+
+  await page.reload();
+  await expect(timeRegion).toBeVisible();
+  await expect(aliGroup.getByRole("link", { name: slotTime, exact: true })).toHaveCount(0);
+});
+
+test("unknown shop shows not-found message", async ({ page }) => {
+  await page.goto("/s/no-such-shop");
+  await expect(page.getByText("This page could not be found.")).toBeVisible();
+});

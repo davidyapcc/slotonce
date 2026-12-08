@@ -16,6 +16,15 @@ export const createShopSchema = z.object({
   timezone: z.string().min(1).default("Asia/Kuala_Lumpur"),
 });
 
+export const bookSlotSchema = z.object({
+  shopSlug: z.string().trim().min(1),
+  serviceId: z.uuid("Pick a valid service."),
+  staffId: z.uuid("Pick a valid barber."),
+  startsAt: z.string().min(1, "Pick a time."),
+  customerName: z.string().trim().min(1, "Enter your name.").max(80, "Keep your name under 80 characters."),
+  customerEmail: z.email("Enter a valid email address."),
+});
+
 export type FormState = { error?: string; fieldErrors?: Record<string, string[] | undefined> };
 
 /** Flattens a zod error into per-field messages for the form. */
