@@ -44,7 +44,7 @@ async function ShopBooking({
   const [{ data: services, error: servicesError }, { data: staff, error: staffError }] = await Promise.all([
     supabase
       .from("services")
-      .select("id, name, duration_minutes, price_cents")
+      .select("id, name, duration_minutes, price_cents, deposit_cents")
       .eq("shop_id", shop.id)
       .eq("active", true)
       .order("created_at"),
@@ -204,6 +204,9 @@ async function ShopBooking({
             formattedDate={formatDate(selectedDate)}
             formattedTime={formatTime(selectedAt, shop.timezone)}
             formattedPrice={formatPrice(selectedService.price_cents)}
+            formattedDeposit={
+              selectedService.deposit_cents > 0 ? formatPrice(selectedService.deposit_cents) : undefined
+            }
           />
         </section>
       )}

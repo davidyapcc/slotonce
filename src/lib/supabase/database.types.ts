@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "bookings": {
                   Row: {
-                    "created_at": string,"customer_email": string,"customer_name": string,"during": unknown,"ends_at": string,"hold_expires_at": string | null,"id": string,"service_id": string,"shop_id": string,"staff_id": string,"starts_at": string,"status": Database["public"]['Enums']["booking_status"]
+                    "amount_paid_cents": number | null,"created_at": string,"customer_email": string,"customer_name": string,"during": unknown,"ends_at": string,"hold_expires_at": string | null,"id": string,"paid_at": string | null,"service_id": string,"shop_id": string,"staff_id": string,"starts_at": string,"status": Database["public"]['Enums']["booking_status"],"stripe_checkout_session_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"customer_email": string,"customer_name": string,"during"?: never,"ends_at": string,"hold_expires_at"?: string | null,"id"?: string,"service_id": string,"shop_id": string,"staff_id": string,"starts_at": string,"status"?: Database["public"]['Enums']["booking_status"]
+                    "amount_paid_cents"?: number | null,"created_at"?: string,"customer_email": string,"customer_name": string,"during"?: never,"ends_at": string,"hold_expires_at"?: string | null,"id"?: string,"paid_at"?: string | null,"service_id": string,"shop_id": string,"staff_id": string,"starts_at": string,"status"?: Database["public"]['Enums']["booking_status"],"stripe_checkout_session_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"customer_email"?: string,"customer_name"?: string,"during"?: never,"ends_at"?: string,"hold_expires_at"?: string | null,"id"?: string,"service_id"?: string,"shop_id"?: string,"staff_id"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["booking_status"]
+                    "amount_paid_cents"?: number | null,"created_at"?: string,"customer_email"?: string,"customer_name"?: string,"during"?: never,"ends_at"?: string,"hold_expires_at"?: string | null,"id"?: string,"paid_at"?: string | null,"service_id"?: string,"shop_id"?: string,"staff_id"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["booking_status"],"stripe_checkout_session_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -149,6 +149,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"stripe_events": {
+                  Row: {
+                    "booking_id": string | null,"id": string,"outcome": string | null,"received_at": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "booking_id"?: string | null,"id": string,"outcome"?: string | null,"received_at"?: string,"type": string
+                  }
+                  Update: {
+                    "booking_id"?: string | null,"id"?: string,"outcome"?: string | null,"received_at"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stripe_events_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -166,11 +186,17 @@ isOneToOne: false
 "create_shop":
 { Args: { "p_name": string,"p_slug": string,"p_timezone"?: string }; Returns: string
                            },
+"expire_holds":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "is_shop_member":
 { Args: { "p_shop_id": string }; Returns: boolean
                            },
 "is_shop_owner":
 { Args: { "p_shop_id": string }; Returns: boolean
+                           },
+"record_payment":
+{ Args: { "p_amount_cents": number,"p_booking_id": string,"p_event_id": string,"p_event_type": string,"p_session_id": string,"p_token": string }; Returns: string
                            }
           }
           Enums: {
